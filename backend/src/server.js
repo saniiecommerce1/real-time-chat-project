@@ -13,10 +13,12 @@ app.use(cors());
 const __dirname = path.resolve();
 app.use('/api/auth', authRoutes);
 app.use('/api/messages', messagesRoutes);
+import connectDB from './lib/db.js';
+
 if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, '../frontend/build')));
+  app.use(express.static(path.join(__dirname, '../frontend/dist')));
   app.get('*', (req, res) => {
-    res.sendFile(path.resolve(__dirname, '../frontend/build', 'index.html'));
+    res.sendFile(path.resolve(__dirname, '../frontend/dist', 'index.html'));
   });
 }
 
@@ -24,4 +26,5 @@ const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
+  connectDB();
 });
