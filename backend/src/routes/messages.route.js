@@ -1,15 +1,20 @@
-import express from 'express';
+import express from "express";
+import {
+  getAllContacts,
+  getAllChatPartners,
+  getMessagesOfOneChatPartnerById,
+  sendMessageToOneChatPartnerById,
+} from "../controllers/messages.controller.js";
+import { protectedRoute } from "../middleware/auth.middleware.js";
+
 
 const router = express.Router();
 
-router.get('/send', (req, res) => {
-  res.send('Send message route');
-});
+router.use(protectedRoute);
 
-router.get('/receive', (req, res) => {
-  res.send('Receive message route');
-});
-
-
+router.get("/contacts", getAllContacts);
+router.get("/chats", getAllChatPartners);
+router.get("/:id", getMessagesOfOneChatPartnerById);
+router.post("/send/:id", sendMessageToOneChatPartnerById);
 
 export default router;
