@@ -5,12 +5,12 @@ import connectDB from './lib/db.js';
 import path from 'path';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import {app, server} from './lib/socket.js';
 import dotenv from 'dotenv';
 dotenv.config();
 
-const app = express();
 
-app.use(express.json({ limit: "5mb" })); // req.body
+app.use(express.json({ limit: "10mb" })); // req.body
 app.use(cookieParser());
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 
@@ -28,7 +28,7 @@ if (process.env.NODE_ENV === 'production') {
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
   connectDB();
 });

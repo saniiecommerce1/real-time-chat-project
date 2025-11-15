@@ -1,6 +1,7 @@
 import Message from "../models/Messages.modal.js";
 import User from "../models/User.model.js";
-
+import cloudinary from "../lib/cloudinary.js";
+import {getSocketIdByUserId, io } from "../lib/socket.js";
 
 export const getAllContacts = async (req, res) => {
     try {
@@ -14,8 +15,10 @@ export const getAllContacts = async (req, res) => {
 export const getAllChatPartners = async (req, res) => {
     const userId = req.user._id
 
+    
     try {
-        const chatPartners = await Message.find({ $or: [{ senderId: userId }, { receiverId: userId }] }).select('-password').sort({ createdAt: -1 });
+
+        const chatPartners = await Message.find({ $or: [{ senderId: userId }, { receiverId: userId }] }).select('-password');
 
         const repeatChatPartners = chatPartners.map(message => message.senderId.toString() === userId.toString() ? message.receiverId.toString() : message.senderId.toString());
 
@@ -40,7 +43,7 @@ export const getMessagesOfOneChatPartnerById = async (req, res) => {
                 { senderId: chatUserId, receiverId: userId },
                 { receiverId: chatUserId, senderId: userId }
             ]
-        }).select('-password').sort({ createdAt: -1 });
+        }).select('-password')
         res.status(200).json(messages);
     } catch (error) {
         console.error({ message: `Error in Get Messages By Chat User ID Controller: ${error.message}` });
@@ -69,8 +72,7 @@ export const sendMessageToOneChatPartnerById = async (req, res) => {
 
     if (image) {
         // upload base64 image to cloudinary
-        image = await cloudinary.uploader.upload(image, { folder: 'chat-app-messages' });
-        imageUrl = image.secure_url;
+        imageUrl = await cloudinary.uploader.upload(image, {folder: 'chat-app-messages'});
     }
  
 
@@ -78,13 +80,20 @@ export const sendMessageToOneChatPartnerById = async (req, res) => {
             senderId: userId,
             receiverId: chatUserId,
             text,
-            image: imageUrl ? imageUrl : ""
+            image: imageUrl?.secure_url ? imageUrl?.secure_url : ""
         });
+
+
+        //for real time online selected chat partner receiver
+        const receiverSocketId = getSocketIdByUserId(chatUserId)
+        if (receiverSocketId) io.to(receiverSocketId).emit("newMessage", newMessage)  //online receiver
+        
+
         res.status(201).json(newMessage);
 
     } catch (error) {
         console.error({ message: `Error in Send Message To One Chat Partner By ID Controller: ${error.message}` });
         res.status(500).json({ message: 'Internal Server error' });
     }
-
+    
 }

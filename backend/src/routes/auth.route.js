@@ -14,4 +14,5 @@ router.get('/check', protectedRoute, (req, res) => {
     res.status(200).json({ message: "Authorized", user: req.user });
 });
 
+
 export default router;

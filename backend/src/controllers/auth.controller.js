@@ -1,6 +1,7 @@
 import User from "../models/User.model.js";
 import bcrypt from "bcryptjs";
 import { generateToken } from "../lib/utils.js";
+import cloudinary from "../lib/cloudinary.js";
 import { sendWelcomeEmail } from "../emails/emailHandlers.js";
 import dotenv from "dotenv";
 dotenv.config();
@@ -82,7 +83,7 @@ export const login = async (req, res) => {
 
         generateToken(user._id, res);
 
-        res.status(200).json({
+        res.status(201).json({
             _id: user._id,
             fullName: user.fullName,
             email: user.email,
@@ -102,7 +103,7 @@ export const logout = (_, res) => {
         sameSite: "strict",
         secure: process.env.NODE_ENV === "production",
     });
-    res.status(200).json({ message: "Logged out successfully" });
+    res.status(201).json({ message: "Logged out successfully" });
 };
 
 
@@ -111,9 +112,13 @@ export const updateProfilePic = async (req, res) => {
     try {
         if (!profilePic) {
             return res.status(400).json({ message: 'Profile picture is required' });
-        }
-        
-        const uploadResponse = await cloudinary.uploader.upload(profilePic, { folder: 'chat-app-profile-pic' });
+        }      
+
+
+        const uploadResponse = await cloudinary.uploader.upload(profilePic).catch((error) => {
+            console.error("Cloudinary upload error:", error);
+            throw new Error("Failed to upload image");
+        });
         
         const userProfilePicUpdated = await User.findByIdAndUpdate(
             req.user._id,
