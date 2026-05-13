@@ -4,7 +4,10 @@ import toast, { CheckmarkIcon } from "react-hot-toast";
 import { io } from "socket.io-client";  
 
 
-const SOCKET_URL = import.meta.env.MODE === 'development' ? "http://localhost:5000" : "/";
+const SOCKET_URL = import.meta.env.MODE === 'development' ? "/" : "/";
+// const SOCKET_URL = import.meta.env.MODE === 'development' ? "http://localhost:5000" : "/";
+
+
 // yes — Zustand updates instantly, zustand to React notify instantly, same cycle react view used older value 
 // React re-renders asynchronously with updated value,
 

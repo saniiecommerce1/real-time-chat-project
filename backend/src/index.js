@@ -9,26 +9,27 @@ import {app, server} from './lib/socket.js';
 import dotenv from 'dotenv';
 dotenv.config();
 
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 
 app.use(express.json({ limit: "10mb" })); // req.body
 app.use(cookieParser());
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+app.use(cors({ origin: CLIENT_URL, credentials: true }));
 
 const __dirname = path.resolve();
 app.use('/api/auth', authRoutes);
 app.use('/api/messages', messagesRoutes);
 
-if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, '../frontend/dist')));
-  app.get('*', (req, res) => {
-    res.sendFile(path.resolve(__dirname, '../frontend/dist', 'index.html'));
-  });
-}
 
+
+  // app.use(express.static(path.join(__dirname, '../frontend/dist')));
+
+  // app.get('*', (req, res) => {
+  //   res.sendFile(path.resolve(__dirname, '../frontend/dist', 'index.html'));
+  // });
 
 const PORT = process.env.PORT || 3000;
 
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0' ,() => {
   console.log(`Server is running on port ${PORT}`);
   connectDB();
 });

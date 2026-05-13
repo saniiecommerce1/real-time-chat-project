@@ -24,7 +24,7 @@ export const socketAuthMiddleware = async (socket, next) => {
         next();
     } catch (error) {
         console.error("Socket authentication error:", error);
-        next(new Error('Authentication error: ' + error.message));
+        next(new Error('Authentication error: ' + error.message));  //socket.emit("connect_error", parsedError) trigger even no socket connection make 
     }
 };
 
